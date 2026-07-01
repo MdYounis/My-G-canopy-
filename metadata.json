@@ -1,0 +1,6 @@
+{
+  "name": "The Growth Canopy",
+  "description": "Monthly membership-based learning + growth community. Learn, connect, grow, and earn through an structured progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
