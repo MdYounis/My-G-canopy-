@@ -9,7 +9,7 @@ import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import * as dotenv from "dotenv";
-import { User, Course, ChatMessage, Transaction, LeaderboardEntry } from "./src/types";
+import { User, Course, ChatMessage, Transaction, LeaderboardEntry, AppNotification } from "./src/types";
 
 dotenv.config();
 
@@ -123,10 +123,10 @@ const DEFAULT_USERS: User[] = [
     totalReferrals: 6,
     qualified: false,
     qualificationDeadline: new Date(Date.now() + 9 * 24 * 60 * 60 * 1000).toISOString(),
-    currentStage: 1,
-    walletBalance: 12630,
-    lockedEarnings: 36500,
-    totalEarnings: 49130,
+    currentStage: 0,
+    walletBalance: 0,
+    lockedEarnings: 0,
+    totalEarnings: 0,
     rank: 3,
     spinsRemaining: 1,
     sponsorId: "admin-1",
@@ -207,6 +207,34 @@ const DEFAULT_USERS: User[] = [
     kycStatus: "unverified"
   },
   {
+    id: "sim-1", name: "Kavya Singh", email: "kavya@growthcanopy.com", phone: "9123456001",
+    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&h=150&q=80",
+    status: "active", role: "user", joinedAt: new Date().toISOString(), membershipExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+    totalReferrals: 0, qualified: false, qualificationDeadline: new Date().toISOString(), currentStage: 0, walletBalance: 0, lockedEarnings: 0, totalEarnings: 0,
+    rank: 6, spinsRemaining: 0, sponsorId: "arjun-1", placementId: "arjun-1", kycStatus: "unverified"
+  },
+  {
+    id: "sim-2", name: "Rahul Das", email: "rahul@growthcanopy.com", phone: "9123456002",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&h=150&q=80",
+    status: "active", role: "user", joinedAt: new Date().toISOString(), membershipExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+    totalReferrals: 0, qualified: false, qualificationDeadline: new Date().toISOString(), currentStage: 0, walletBalance: 0, lockedEarnings: 0, totalEarnings: 0,
+    rank: 7, spinsRemaining: 0, sponsorId: "arjun-1", placementId: "arjun-1", kycStatus: "unverified"
+  },
+  {
+    id: "sim-3", name: "Neha Patel", email: "neha@growthcanopy.com", phone: "9123456003",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80",
+    status: "active", role: "user", joinedAt: new Date().toISOString(), membershipExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+    totalReferrals: 0, qualified: false, qualificationDeadline: new Date().toISOString(), currentStage: 0, walletBalance: 0, lockedEarnings: 0, totalEarnings: 0,
+    rank: 8, spinsRemaining: 0, sponsorId: "arjun-1", placementId: "arjun-1", kycStatus: "unverified"
+  },
+  {
+    id: "sim-4", name: "Anil Kumar", email: "anil@growthcanopy.com", phone: "9123456004",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80",
+    status: "active", role: "user", joinedAt: new Date().toISOString(), membershipExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+    totalReferrals: 0, qualified: false, qualificationDeadline: new Date().toISOString(), currentStage: 0, walletBalance: 0, lockedEarnings: 0, totalEarnings: 0,
+    rank: 9, spinsRemaining: 0, sponsorId: "arjun-1", placementId: "arjun-1", kycStatus: "unverified"
+  },
+  {
     id: "dormant-1",
     name: "Aman Verma",
     email: "aman@growthcanopy.com",
@@ -262,7 +290,7 @@ const DEFAULT_MESSAGES: ChatMessage[] = [
 const DEFAULT_TRANSACTIONS: Transaction[] = [
   {
     id: "tx-1",
-    userId: "arjun-1",
+    userId: "admin-1",
     amount: 1000,
     type: "reward",
     status: "completed",
@@ -271,7 +299,7 @@ const DEFAULT_TRANSACTIONS: Transaction[] = [
   },
   {
     id: "tx-2",
-    userId: "arjun-1",
+    userId: "admin-1",
     amount: 11630,
     type: "commission",
     status: "completed",
@@ -280,12 +308,55 @@ const DEFAULT_TRANSACTIONS: Transaction[] = [
   },
   {
     id: "tx-3",
-    userId: "arjun-1",
+    userId: "admin-1",
     amount: 5000,
     type: "payout",
     status: "pending",
     date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     description: "Wallet Balance Withdrawal request"
+  }
+];
+
+const DEFAULT_NOTIFICATIONS: AppNotification[] = [
+  {
+    id: "notif-1",
+    userId: "arjun-1",
+    category: 'urgent',
+    type: 'warning',
+    title: 'Dormant Warning!',
+    message: 'You have 3 days left to complete your 10 direct referrals. Earning will be locked if you fail to complete this goal on time!',
+    date: new Date().toISOString(),
+    read: false
+  },
+  {
+    id: "notif-2",
+    userId: "arjun-1",
+    category: 'urgent',
+    type: 'payment',
+    title: 'Action Required',
+    message: 'Please update your UPI ID to receive placement commissions. Your pending payouts are currently on hold until this is resolved.',
+    date: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    read: false
+  },
+  {
+    id: "notif-3",
+    userId: "arjun-1",
+    category: 'motivation',
+    type: 'referral',
+    title: 'Tree Growth!',
+    message: 'Alex just joined your tree! Next generation unlocked. Keep going and build your strong network.',
+    date: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+    read: false
+  },
+  {
+    id: "notif-4",
+    userId: "arjun-1",
+    category: 'motivation',
+    type: 'reward',
+    title: 'Leaderboard Update',
+    message: 'You jumped 5 spots! Currently Rank #8 for the Monthly Spin. Keep referring to reach Rank #1 and win the mega prize.',
+    date: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+    read: false
   }
 ];
 
@@ -295,13 +366,19 @@ interface DbSchema {
   courses: Course[];
   messages: ChatMessage[];
   transactions: Transaction[];
+  notifications: AppNotification[];
   activeUserSession: string; // user id of logged in user
 }
 
 function loadDb(): DbSchema {
   if (fs.existsSync(DB_PATH)) {
     try {
-      return JSON.parse(fs.readFileSync(DB_PATH, "utf-8"));
+      const data = JSON.parse(fs.readFileSync(DB_PATH, "utf-8"));
+      if (!data.notifications) {
+        data.notifications = [...DEFAULT_NOTIFICATIONS];
+        saveDb(data);
+      }
+      return data;
     } catch (err) {
       console.error("Error reading database file, loading defaults.", err);
     }
@@ -312,6 +389,7 @@ function loadDb(): DbSchema {
     courses: DEFAULT_COURSES,
     messages: DEFAULT_MESSAGES,
     transactions: DEFAULT_TRANSACTIONS,
+    notifications: DEFAULT_NOTIFICATIONS,
     activeUserSession: "arjun-1" // Arjun Malhotra default session
   };
   saveDb(defaultDb);
@@ -342,6 +420,8 @@ function checkQualifications(db: DbSchema) {
         // Did user reach 10 direct referrals?
         if (user.totalReferrals >= 10) {
           user.qualified = true;
+          db.notifications = db.notifications.filter(n => !(n.userId === user.id && n.title === 'Dormant Warning!'));
+          updateStageTiers(db, user.id);
           updated = true;
         } else {
           // Qualification failed. If user is currently active, transition to dormant!
@@ -354,9 +434,26 @@ function checkQualifications(db: DbSchema) {
         // Has user completed 10 direct referrals within the window?
         if (user.totalReferrals >= 10) {
           user.qualified = true;
+          db.notifications = db.notifications.filter(n => !(n.userId === user.id && n.title === 'Dormant Warning!'));
+          updateStageTiers(db, user.id);
           updated = true;
         }
       }
+    }
+
+    // Release locked earnings if qualified
+    if (user.qualified && user.lockedEarnings > 0) {
+      user.walletBalance += user.lockedEarnings;
+      user.lockedEarnings = 0;
+      
+      // Update all pending commission/reward transactions to completed
+      db.transactions.forEach(tx => {
+        if (tx.userId === user.id && tx.status === 'pending' && (tx.type === 'commission' || tx.type === 'reward')) {
+          tx.status = 'completed';
+        }
+      });
+      
+      updated = true;
     }
 
     // Check membership expiration
@@ -411,6 +508,11 @@ function updateStageTiers(db: DbSchema, userId: string) {
   const user = db.users.find(u => u.id === userId);
   if (!user) return;
 
+  // Auto-qualify if they hit 10 directs and aren't dormant
+  if (user.status !== 'dormant' && user.totalReferrals >= 10 && !user.qualified) {
+    user.qualified = true;
+  }
+
   // Let's count vertical tree members in user's lineage
   // To find vertical tree size, we find all descendants in the placement tree
   let lineageCount = 0;
@@ -430,48 +532,58 @@ function updateStageTiers(db: DbSchema, userId: string) {
   let stage = 0;
   let rewardPayout = 0;
 
-  if (user.qualified) {
+  if (lineageCount >= 11110) {
+    stage = 4;
+  } else if (lineageCount >= 1110) {
+    stage = 3;
+  } else if (lineageCount >= 110) {
+    stage = 2;
+  } else if (lineageCount >= 10) {
     stage = 1;
-    if (lineageCount >= 10000) {
-      stage = 4;
-      rewardPayout = 200000;
-    } else if (lineageCount >= 1000) {
-      stage = 3;
-      rewardPayout = 30000;
-    } else if (lineageCount >= 100) {
-      stage = 2;
-      rewardPayout = 5000;
-    } else {
-      rewardPayout = 1000;
-    }
   } else {
     stage = 0;
   }
 
   // If stage increased, add reward to transaction & wallet/locked
   if (stage > user.currentStage) {
-    const stageNames = ["The Seed", "The Pioneer", "The Builder", "The Leader", "The Canopy Master"];
-    const newStageName = stageNames[stage];
+    const stageNames = ["The Seed", "Level 1", "Level 2", "Level 3", "Level 4"];
+    const rewards = [0, 1000, 5000, 30000, 200000];
 
-    // Create reward transaction
-    const newTx: Transaction = {
-      id: `reward-${Date.now()}`,
-      userId: user.id,
-      amount: rewardPayout,
-      type: "reward",
-      status: user.qualified ? "completed" : "pending",
-      date: new Date().toISOString(),
-      description: `Unlocked ${newStageName} Stage Milestone Reward`
-    };
+    for (let s = user.currentStage + 1; s <= stage; s++) {
+      const rewardPayout = rewards[s];
+      const newStageName = stageNames[s];
 
-    if (user.qualified) {
-      user.walletBalance += rewardPayout;
-      user.totalEarnings += rewardPayout;
-    } else {
-      user.lockedEarnings += rewardPayout;
+      const newTx: Transaction = {
+        id: `reward-${Date.now()}-${s}`,
+        userId: user.id,
+        amount: rewardPayout,
+        type: "reward",
+        status: user.qualified ? "completed" : "pending",
+        date: new Date().toISOString(),
+        description: `Unlocked ${newStageName} Stage Milestone Reward`
+      };
+
+      if (user.qualified) {
+        user.walletBalance += rewardPayout;
+        user.totalEarnings += rewardPayout;
+      } else {
+        user.lockedEarnings += rewardPayout;
+        user.totalEarnings += rewardPayout;
+      }
+
+      db.transactions.unshift(newTx);
+      
+      db.notifications.unshift({
+        id: `notif-stage-${Date.now()}-${s}-${Math.random()}`,
+        userId: user.id,
+        category: 'motivation',
+        type: 'reward',
+        title: 'Level Up!',
+        message: `Congratulations! You have reached ${newStageName}. Your reward of ₹${rewardPayout} has been processed.`,
+        date: new Date().toISOString(),
+        read: false
+      });
     }
-
-    db.transactions.unshift(newTx);
     user.currentStage = stage;
   }
 }
@@ -616,37 +728,14 @@ app.post("/api/auth/membership/pay", (req, res) => {
 
   db.transactions.unshift(newTx);
 
-  // Distribute Placement Commission to up-lines
+  // Still need to recalculate stages for all upline members, as their network size has grown
   let currentPlacementId = user.placementId;
   let level = 1;
-  const commissionMap = [0, 50, 30, 20, 10]; // Placement commission amounts for level 1, 2, 3, 4
 
   while (currentPlacementId && level <= 4) {
     const parent = db.users.find(u => u.id === currentPlacementId);
     
-    // Stage 4 users (Canopy Master) are removed from the active tree rewards for the old tree
     if (parent && parent.status === "active" && parent.currentStage < 4) {
-      const commAmount = commissionMap[level] || 10;
-      
-      // If qualified, goes to wallet. If not, goes to locked!
-      if (parent.qualified) {
-        parent.walletBalance += commAmount;
-        parent.totalEarnings += commAmount;
-      } else {
-        parent.lockedEarnings += commAmount;
-      }
-
-      // Record transaction
-      db.transactions.unshift({
-        id: `tx-comm-${Date.now()}-${level}`,
-        userId: parent.id,
-        amount: commAmount,
-        type: "commission",
-        status: "completed",
-        date: new Date().toISOString(),
-        description: `Vertical Level ${level} Placement Commission from ${user.name}`
-      });
-
       updateStageTiers(db, parent.id);
     }
     
@@ -723,7 +812,7 @@ app.post("/api/sim/referrals", (req, res) => {
       walletBalance: 0,
       lockedEarnings: 0,
       totalEarnings: 0,
-      rank: db.users.length + generatedUsers.length + 1,
+      rank: db.users.length + 1,
       spinsRemaining: 0,
       sponsorId: me.id,
       placementId: placementId,
@@ -731,42 +820,36 @@ app.post("/api/sim/referrals", (req, res) => {
     };
 
     generatedUsers.push(refUser);
+    db.users.push(refUser);
   }
 
   // Update sponsor stats
   me.totalReferrals += referralCount;
-  
-  // Add generated referrals to database
-  db.users.push(...generatedUsers);
 
-  // Recalculate stages and distribute placement commissions
+  generatedUsers.forEach(ref => {
+    const sponsor = db.users.find(u => u.id === ref.sponsorId);
+    if (sponsor) {
+      db.notifications.unshift({
+        id: `notif-ref-${Date.now()}-${Math.random()}`,
+        userId: sponsor.id,
+        category: 'motivation',
+        type: 'referral',
+        title: 'Tree Growth!',
+        message: `${ref.name} just joined your tree! Next generation unlocked. Keep going and build your strong network.`,
+        date: new Date().toISOString(),
+        read: false
+      });
+    }
+  });
+
+  // Recalculate stages for all upline members
   generatedUsers.forEach(ref => {
     let currentPlacementId = ref.placementId;
     let level = 1;
-    const commissionMap = [0, 50, 30, 20, 10];
 
     while (currentPlacementId && level <= 4) {
       const parent = db.users.find(u => u.id === currentPlacementId);
       if (parent && parent.status === "active" && parent.currentStage < 4) {
-        const commAmount = commissionMap[level] || 10;
-        
-        if (parent.qualified) {
-          parent.walletBalance += commAmount;
-          parent.totalEarnings += commAmount;
-        } else {
-          parent.lockedEarnings += commAmount;
-        }
-
-        db.transactions.unshift({
-          id: `tx-comm-${Date.now()}-${ref.id}-${level}`,
-          userId: parent.id,
-          amount: commAmount,
-          type: "commission",
-          status: "completed",
-          date: new Date().toISOString(),
-          description: `Placement commission from direct team member ${ref.name}`
-        });
-
         updateStageTiers(db, parent.id);
       }
       currentPlacementId = parent ? parent.placementId : null;
@@ -774,6 +857,7 @@ app.post("/api/sim/referrals", (req, res) => {
     }
   });
 
+  checkQualifications(db);
   updateStageTiers(db, me.id);
   saveDb(db);
 
@@ -818,10 +902,54 @@ app.post("/api/sim/reset", (req, res) => {
     courses: DEFAULT_COURSES,
     messages: DEFAULT_MESSAGES,
     transactions: DEFAULT_TRANSACTIONS,
+    notifications: DEFAULT_NOTIFICATIONS,
     activeUserSession: "arjun-1"
   };
   saveDb(defaultDb);
   res.json({ success: true, message: "Database reset to original high-fidelity seed data." });
+});
+
+// Notifications
+app.get("/api/notifications", (req, res) => {
+  const db = loadDb();
+  const notifications = db.notifications.filter(n => n.userId === db.activeUserSession);
+  // Sort by date descending
+  notifications.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  res.json({ notifications });
+});
+
+app.post("/api/notifications/read", (req, res) => {
+  const db = loadDb();
+  const { id } = req.body || {};
+  let updated = false;
+  
+  if (id) {
+    const notif = db.notifications.find(n => n.id === id && n.userId === db.activeUserSession);
+    if (notif) {
+      notif.read = true;
+      updated = true;
+    }
+  } else {
+    // Mark all as read
+    const userNotifs = db.notifications.filter(n => n.userId === db.activeUserSession && !n.read);
+    userNotifs.forEach(n => {
+      n.read = true;
+      updated = true;
+    });
+  }
+
+  if (updated) saveDb(db);
+  res.json({ success: true });
+});
+
+app.post("/api/notifications/clear", (req, res) => {
+  const db = loadDb();
+  const originalLength = db.notifications.length;
+  db.notifications = db.notifications.filter(n => n.userId !== db.activeUserSession);
+  if (db.notifications.length !== originalLength) {
+    saveDb(db);
+  }
+  res.json({ success: true });
 });
 
 // Learning Hub

@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { User, Transaction } from '../types';
-import { Wallet, CreditCard, ShieldCheck, ArrowDownCircle, ArrowUpRight, HelpCircle, FileText } from 'lucide-react';
+import { Wallet, CreditCard, ShieldCheck, ArrowDownCircle, ArrowUpRight, HelpCircle, FileText, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 
 interface RewardsTabProps {
   user: User;
@@ -230,7 +230,15 @@ export default function RewardsTab({ user, transactions, onWithdrawSubmit, onVer
               
               <div className="flex justify-between items-center text-[10px] text-gray-500 mt-1">
                 <span>{new Date(tx.date).toLocaleDateString()}</span>
-                <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase ${tx.status === 'completed' ? 'bg-emerald-500/10 text-emerald-400' : tx.status === 'processing' ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'}`}>
+                <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono uppercase ${
+                  tx.status === 'completed' ? 'bg-emerald-500/10 text-emerald-400' : 
+                  tx.status === 'processing' ? 'bg-amber-500/10 text-amber-400' : 
+                  tx.status === 'pending' ? 'bg-blue-500/10 text-blue-400' : 
+                  'bg-red-500/10 text-red-400'}`}>
+                  {tx.status === 'completed' && <CheckCircle2 className="w-3 h-3" />}
+                  {tx.status === 'processing' && <Loader2 className="w-3 h-3 animate-spin" />}
+                  {tx.status === 'pending' && <Clock className="w-3 h-3" />}
+                  {tx.status === 'failed' && <XCircle className="w-3 h-3" />}
                   {tx.status}
                 </span>
               </div>

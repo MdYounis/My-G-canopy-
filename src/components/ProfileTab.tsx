@@ -5,15 +5,15 @@
 
 import React, { useState } from 'react';
 import { User } from '../types';
-import { User as UserIcon, Mail, Phone, Link, Network, ShieldCheck, CreditCard, Twitter, Linkedin, Instagram, Settings2, Loader2, Save } from 'lucide-react';
+import { User as UserIcon, Mail, Phone, Link, Network, ShieldCheck, CreditCard, Twitter, Linkedin, Instagram, Settings2, Loader2, Save, Share2 } from 'lucide-react';
 
 interface ProfileTabProps {
   user: User;
   onUpdateProfile?: (details: { name: string, socialLinks?: { twitter?: string; linkedin?: string; instagram?: string } }) => Promise<any>;
+  onInviteClick?: () => void;
 }
 
-export default function ProfileTab({ user, onUpdateProfile }: ProfileTabProps) {
-  const [copied, setCopied] = useState(false);
+export default function ProfileTab({ user, onUpdateProfile, onInviteClick }: ProfileTabProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   
@@ -23,14 +23,6 @@ export default function ProfileTab({ user, onUpdateProfile }: ProfileTabProps) {
     linkedin: user.socialLinks?.linkedin || '',
     instagram: user.socialLinks?.instagram || ''
   });
-
-  const shareLink = `https://thegrowthcanopy.com/ref/${user.name.split(' ')[0].toLowerCase()}`;
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(shareLink);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   const handleSaveProfile = async () => {
     if (!onUpdateProfile) return;
@@ -146,19 +138,15 @@ export default function ProfileTab({ user, onUpdateProfile }: ProfileTabProps) {
           </div>
         </div>
 
-        {/* Copy refer link */}
+        {/* Share Network */}
         <div className="border-t border-[#1a1a1a] pt-4 mt-4">
-          <span className="text-xs text-gray-400 block mb-1">Your sharing referral invite link:</span>
-          <div className="flex items-center gap-2 bg-black border border-[#222] p-2.5 rounded-xl justify-between">
-            <span className="text-[10px] text-gray-500 truncate max-w-[150px] font-mono">{shareLink}</span>
-            <button
-              id="profile-copy-link-btn"
-              onClick={handleCopy}
-              className="text-xs text-[#B7FF2A] hover:text-white font-bold"
-            >
-              {copied ? 'Copied' : 'Copy'}
-            </button>
-          </div>
+          <button
+            onClick={onInviteClick}
+            className="w-full bg-[#B7FF2A] hover:bg-[#a3e600] text-black font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"
+          >
+            <Share2 className="w-5 h-5" />
+            Share Referral Link
+          </button>
         </div>
       </div>
 

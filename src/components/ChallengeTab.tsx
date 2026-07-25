@@ -75,7 +75,10 @@ export default function ChallengeTab({ user, onSimulateReferral, onReactivateCli
               </div>
               <span className="text-[10px] text-gray-500 uppercase tracking-wider font-mono mt-1">REMAINING DEADLINE</span>
               
-              <div className="w-full bg-[#111] h-1.5 rounded-full mt-6 overflow-hidden border border-[#222]">
+              <div 
+                className="w-full bg-[#111] h-1.5 rounded-full mt-6 overflow-hidden border border-[#222]"
+                title={`${daysDiff > 0 ? daysDiff : 0} days remaining out of 14 days deadline`}
+              >
                 <div 
                   className="h-full bg-[#B7FF2A]"
                   style={{ width: `${Math.max(0, (daysDiff / 14) * 100)}%` }}

@@ -22,6 +22,7 @@ export interface User {
   totalEarnings: number;
   rank: number;
   spinsRemaining: number;
+  networkSize?: number;
   sponsorId: string | null; // who referred this user
   placementId: string | null; // who is directly above in the tree structure
   kycStatus: 'unverified' | 'pending' | 'verified';
@@ -65,6 +66,7 @@ export interface Transaction {
   status: 'pending' | 'processing' | 'completed' | 'failed';
   date: string;
   description: string;
+  upiId?: string;
 }
 
 export interface LeaderboardEntry {
@@ -76,6 +78,17 @@ export interface LeaderboardEntry {
   points: number;
   badge?: string;
   isUser?: boolean;
+}
+
+export interface AppNotification {
+  id: string;
+  userId: string;
+  category: 'urgent' | 'motivation';
+  type: 'warning' | 'payment' | 'referral' | 'reward' | 'system';
+  title: string;
+  message: string;
+  date: string;
+  read: boolean;
 }
 
 export interface SpinPrize {

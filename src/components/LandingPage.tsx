@@ -110,7 +110,10 @@ export default function LandingPage({ onStartJoin, onStartLogin }: LandingPagePr
                     <ShieldCheck className="w-6 h-6 text-[#B7FF2A]" />
                   </div>
                 </div>
-                <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                <div 
+                  className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden"
+                  title="15% remaining to reach the next community payout milestone"
+                >
                   <div className="w-[85%] bg-[#B7FF2A] h-full rounded-full relative">
                     <div className="absolute inset-0 bg-white/30 animate-[pulse_2s_ease-in-out_infinite]"></div>
                   </div>

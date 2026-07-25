@@ -140,7 +140,10 @@ export default function LearningHubTab({ userPaid }: LearningHubTabProps) {
             <span className="text-gray-500">Global Progress</span>
             <span className="font-mono text-[#B7FF2A] font-bold">{progressPercent}% ({completedLessons.length}/{totalLessons})</span>
           </div>
-          <div className="w-full bg-[#111] h-1.5 rounded-full overflow-hidden border border-[#222]">
+          <div 
+            className="w-full bg-[#111] h-1.5 rounded-full overflow-hidden border border-[#222]"
+            title={`${totalLessons - completedLessons.length} more lessons required to complete all courses`}
+          >
             <div className="bg-[#B7FF2A] h-full transition-all duration-300" style={{ width: `${progressPercent}%` }}></div>
           </div>
         </div>

@@ -11,6 +11,7 @@ import SignupPage from './components/SignupPage';
 import RazorpayModal from './components/RazorpayModal';
 import OnboardingJourney from './components/OnboardingJourney';
 import DashboardTab from './components/DashboardTab';
+import { StageGraphic } from './components/StageGraphic';
 import ChallengeTab from './components/ChallengeTab';
 import RewardsTab from './components/RewardsTab';
 import LeaderboardTab from './components/LeaderboardTab';
@@ -20,7 +21,9 @@ import CommunityTab from './components/CommunityTab';
 import ProfileTab from './components/ProfileTab';
 import AdminTab from './components/AdminTab';
 import NotificationCenter from './components/NotificationCenter';
-import TreeTab from './components/TreeTab';
+import SettingsTab from './components/SettingsTab';
+import { ShareModal } from './components/ShareModal';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
 
 import { 
   Sprout, 
@@ -54,6 +57,12 @@ export default function App() {
   const [showRazorpay, setShowRazorpay] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+
+  // Level Up Notification State
+  const [prevStage, setPrevStage] = useState<number | null>(null);
+  const [showLevelUpModal, setShowLevelUpModal] = useState(false);
+  const [levelUpData, setLevelUpData] = useState<{stage: number, reward: number} | null>(null);
 
   // Fetch all user session, transactions, and tree lineage data
   const loadUserData = async () => {
@@ -61,6 +70,27 @@ export default function App() {
       const response = await fetch('/api/auth/me');
       if (response.ok) {
         const data = await response.json();
+        
+        if (data.user) {
+          // Check for level up
+          setPrevStage(prev => {
+            if (prev !== null && data.user.currentStage > prev) {
+              const levels = [
+                { level: 1, reward: 1000 },
+                { level: 2, reward: 5000 },
+                { level: 3, reward: 30000 },
+                { level: 4, reward: 200000 },
+              ];
+              const achievedLvlInfo = levels.find(l => l.level === data.user.currentStage);
+              if (achievedLvlInfo) {
+                setLevelUpData({ stage: data.user.currentStage, reward: achievedLvlInfo.reward });
+                setShowLevelUpModal(true);
+              }
+            }
+            return data.user.currentStage;
+          });
+        }
+        
         setUser(data.user);
         
         if (data.user) {
@@ -392,12 +422,12 @@ export default function App() {
               { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
               { id: 'challenge', label: '14-Day Challenge', icon: <Flame className="w-4 h-4" /> },
               { id: 'rewards', label: 'Rewards Wallet', icon: <Wallet className="w-4 h-4" /> },
-              { id: 'tree', label: 'My Tree', icon: <Network className="w-4 h-4" /> },
               { id: 'leaderboard', label: 'Leaderboard', icon: <Trophy className="w-4 h-4" /> },
               { id: 'spinwheel', label: 'Spin Wheel', icon: <Compass className="w-4 h-4" /> },
               { id: 'learning', label: 'Learning Hub', icon: <BookOpen className="w-4 h-4" /> },
               { id: 'community', label: 'VIP Community', icon: <MessageSquare className="w-4 h-4" /> },
-              { id: 'profile', label: 'Profile Settings', icon: <UserIcon className="w-4 h-4" /> },
+              { id: 'profile', label: 'Profile', icon: <UserIcon className="w-4 h-4" /> },
+              { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4" /> },
               // Admin item only shown if user is admin role
               ...(user.role === 'admin' ? [{ id: 'admin', label: 'Admin Terminal', icon: <Settings className="w-4 h-4" /> }] : [])
             ].map((tab) => {
@@ -421,12 +451,15 @@ export default function App() {
         </div>
 
         {/* User footer controls */}
-        <div className="border-t border-white/5 pt-4 mt-8 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img 
-              src={user.avatar} 
-              alt={user.name} 
-              className="w-8 h-8 rounded-full border border-white/10"
+        <div className="flex flex-col gap-4 border-t border-white/5 pt-4 mt-8">
+          <LanguageSwitcher />
+          
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img 
+                src={user.avatar} 
+                alt={user.name} 
+                className="w-8 h-8 rounded-full border border-white/10"
             />
             <div className="min-w-0">
               <span className="text-xs font-bold text-white block truncate">{user.name}</span>
@@ -442,6 +475,7 @@ export default function App() {
           >
             <LogOut className="w-4 h-4" />
           </button>
+          </div>
         </div>
       </aside>
 
@@ -459,7 +493,7 @@ export default function App() {
             lineageCount={lineageCount}
             transactions={transactions}
             onWithdrawClick={() => setActiveTab('rewards')}
-            onInviteClick={() => setActiveTab('profile')}
+            onInviteClick={() => setIsShareModalOpen(true)}
             onTabChange={setActiveTab}
             onSimulateReferral={handleSimulateReferral}
             onTimeTravel={handleTimeTravel}
@@ -481,12 +515,6 @@ export default function App() {
             transactions={transactions}
             onWithdrawSubmit={handleWithdrawSubmit}
             onVerifyKyc={handleVerifyKyc}
-          />
-        )}
-
-        {activeTab === 'tree' && (
-          <TreeTab 
-            user={user}
           />
         )}
 
@@ -521,6 +549,14 @@ export default function App() {
           <ProfileTab 
             user={user}
             onUpdateProfile={handleUpdateProfile}
+            onInviteClick={() => setIsShareModalOpen(true)}
+          />
+        )}
+
+        {activeTab === 'settings' && (
+          <SettingsTab 
+            user={user}
+            onLogout={handleLogout}
           />
         )}
 
@@ -531,6 +567,50 @@ export default function App() {
         )}
 
       </main>
+
+      {/* Level Up Modal */}
+      {showLevelUpModal && levelUpData && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
+          <div className="bg-[#111] border border-[#B7FF2A]/30 rounded-3xl p-8 max-w-md w-full text-center relative overflow-hidden shadow-[0_0_50px_rgba(183,255,42,0.15)]">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[#B7FF2A]/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#B7FF2A]/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
+            
+            <div className="relative z-10">
+              <div className="flex items-center justify-center mx-auto mb-6">
+                <StageGraphic stage={levelUpData.stage} className="w-48 h-48" />
+              </div>
+              
+              <h2 className="text-3xl font-extrabold text-white tracking-tight mb-2 uppercase">
+                Level {levelUpData.stage} Achieved!
+              </h2>
+              
+              <div className="text-[#B7FF2A] font-mono text-[10px] tracking-[0.2em] uppercase font-bold mb-6">
+                Your Canopy is Growing
+              </div>
+              
+              <div className="bg-black/50 border border-white/5 rounded-2xl p-6 mb-8">
+                <div className="text-sm text-gray-400 mb-1">Instant Level Reward</div>
+                <div className="text-4xl font-bold text-white font-mono">₹{levelUpData.reward.toLocaleString()}</div>
+                <div className="text-xs text-gray-500 mt-2">Added to your pending payouts</div>
+              </div>
+              
+              <button 
+                onClick={() => setShowLevelUpModal(false)}
+                className="w-full bg-[#B7FF2A] hover:bg-[#a3e600] text-black font-bold py-4 rounded-xl transition uppercase tracking-wider text-sm shadow-lg shadow-[#B7FF2A]/20"
+              >
+                Claim Reward & Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Share Modal */}
+      <ShareModal 
+        isOpen={isShareModalOpen} 
+        onClose={() => setIsShareModalOpen(false)} 
+        shareLink={user ? `https://thegrowthcanopy.com/ref/${user.name.split(' ')[0].toLowerCase()}` : ''}
+      />
 
     </div>
   );

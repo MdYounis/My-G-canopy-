@@ -5,6 +5,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { User, Transaction } from '../types';
+import { StageGraphic } from './StageGraphic';
 import { 
   AreaChart, 
   Area, 
@@ -40,7 +41,12 @@ import {
   LayoutDashboard,
   User as UserIcon,
   Sprout,
-  Flame
+  Flame,
+  Leaf,
+  TreePine,
+  TreeDeciduous,
+  Trees,
+  CircleDot
 } from 'lucide-react';
 
 interface DashboardTabProps {
@@ -66,18 +72,59 @@ export default function DashboardTab({
   onTimeTravel,
   onResetDb
 }: DashboardTabProps) {
-  const [copied, setCopied] = useState(false);
   const [simLoading, setSimLoading] = useState(false);
 
-  const shareLink = `https://thegrowthcanopy.com/ref/${user.name.split(' ')[0].toLowerCase()}`;
+  // Dynamic Progress Variables
+  let targetCount = 10;
+  let currentCount = user.totalReferrals;
+  let progressLabel = "Members";
+  let targetLabel = "Level 1 Progress";
+  let rewardAmount = "1,000";
+  let rewardLabel = "Level 1 Reward";
+  let isMet = user.currentStage >= 1;
+  let rewardDesc = "Complete 10 Members";
+  
+  if (user.currentStage === 1) {
+    targetCount = 100;
+    currentCount = Math.max(0, lineageCount - 10);
+    progressLabel = "Network Members";
+    targetLabel = "Level 2 Progress";
+    rewardAmount = "5,000";
+    rewardLabel = "Level 2 Reward";
+    isMet = user.currentStage >= 2;
+    rewardDesc = "Network of 100 Members";
+  } else if (user.currentStage === 2) {
+    targetCount = 1000;
+    currentCount = Math.max(0, lineageCount - 110);
+    progressLabel = "Network Members";
+    targetLabel = "Level 3 Progress";
+    rewardAmount = "30,000";
+    rewardLabel = "Level 3 Reward";
+    isMet = user.currentStage >= 3;
+    rewardDesc = "Network of 1,000 Members";
+  } else if (user.currentStage === 3) {
+    targetCount = 10000;
+    currentCount = Math.max(0, lineageCount - 1110);
+    progressLabel = "Network Members";
+    targetLabel = "Level 4 Progress";
+    rewardAmount = "2,00,000";
+    rewardLabel = "Level 4 Reward";
+    isMet = user.currentStage >= 4;
+    rewardDesc = "Network of 10,000 Members";
+  } else if (user.currentStage >= 4) {
+    targetCount = 10000;
+    currentCount = 10000;
+    progressLabel = "Network Members";
+    targetLabel = "Cycle Completed";
+    rewardAmount = "2,00,000";
+    rewardLabel = "Level 4 Reward";
+    isMet = true;
+    rewardDesc = "Cycle Finished";
+  }
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(shareLink);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const remainingReferrals = Math.max(0, 10 - user.totalReferrals);
+  const remainingReferrals = Math.max(0, targetCount - currentCount);
+  const remainingDirects = Math.max(0, 10 - user.totalReferrals);
+  const directsProgressPercent = Math.min(100, (user.totalReferrals / 10) * 100);
   const isDeadlinePast = new Date() > new Date(user.qualificationDeadline);
   
   const [countdownString, setCountdownString] = useState("");
@@ -107,14 +154,22 @@ export default function DashboardTab({
 
   const msDiff = new Date(user.qualificationDeadline).getTime() - new Date().getTime();
   const daysDiff = Math.ceil(msDiff / (1000 * 60 * 60 * 24));
-  const progressPercent = Math.min(100, (user.totalReferrals / 10) * 100);
+  const progressPercent = Math.min(100, Math.floor((currentCount / targetCount) * 100));
+  
+  const rewardsReceived = transactions
+    .filter(t => t.type === 'reward' && t.status === 'completed')
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const commissionsEarned = transactions
+    .filter(t => t.type === 'commission' && t.status === 'completed')
+    .reduce((sum, t) => sum + t.amount, 0);
 
   const stages = [
-    { stage: 0, title: 'Seed', members: '', image: 'seed' },
-    { stage: 1, title: 'Mini Plant', members: '1 - 10 Members', image: 'sprout' },
-    { stage: 2, title: 'Young Plant', members: '10 - 100 Members', image: 'young' },
-    { stage: 3, title: 'Growing Tree', members: '100 - 1,000 Members', image: 'tree' },
-    { stage: 4, title: 'Mighty Canopy', members: '1,000 - 10,000 Members', image: 'canopy' },
+    { stage: 0, title: 'Seed Phase', members: '', image: 'seed' },
+    { stage: 1, title: 'Level 1', members: '10 Members', image: 'sprout' },
+    { stage: 2, title: 'Level 2', members: '100 Members', image: 'young' },
+    { stage: 3, title: 'Level 3', members: '1,000 Members', image: 'tree' },
+    { stage: 4, title: 'Level 4', members: '10,000 Members', image: 'canopy' },
   ];
 
   const levels = [
@@ -165,7 +220,7 @@ export default function DashboardTab({
               onClick={onInviteClick}
               className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-6 py-2.5 rounded-xl flex items-center gap-2 whitespace-nowrap transition w-full md:w-auto justify-center shadow-lg shadow-amber-500/20"
             >
-              <Share2 className="w-4 h-4" /> Invite Now
+              <Share2 className="w-4 h-4" /> Share Referral Link
             </button>
           </div>
         )
@@ -208,19 +263,16 @@ export default function DashboardTab({
               </div>
               
               <div className="mt-12 text-[#B7FF2A] text-lg font-bold tracking-widest uppercase text-center mb-2 z-10">
-                {user.currentStage === 0 ? "The Seed" : user.currentStage === 1 ? "The First Step" : user.currentStage === 2 ? "Young Plant" : user.currentStage === 3 ? "Growing Tree" : "Mighty Canopy"}
+                {user.currentStage === 0 ? "Seed Phase" : `Level ${user.currentStage} Achieved`}
               </div>
               
               {/* Central Glowing Image / SVG */}
-              <div className="relative flex-1 flex items-center justify-center w-full my-4">
+              <div className="relative flex-1 flex items-center justify-center w-full my-4 min-h-[160px]">
                 <div className="absolute inset-0 bg-[#B7FF2A]/10 blur-3xl rounded-full scale-75 animate-pulse"></div>
-                <svg viewBox="0 0 100 100" className="w-48 h-48 mx-auto relative z-10">
-                  <path d="M50,85 Q50,40 50,30" stroke="#B7FF2A" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M50,65 Q35,60 38,45 Q50,52 50,65" fill="none" stroke="#B7FF2A" strokeWidth="1" />
-                  <path d="M50,52 Q65,48 62,35 Q50,40 50,52" fill="none" stroke="#B7FF2A" strokeWidth="1" />
-                  <circle cx="50" cy="50" r="40" stroke="#B7FF2A" strokeWidth="0.5" fill="none" opacity="0.3" strokeDasharray="2 4"/>
-                  <circle cx="50" cy="30" r="3" fill="#B7FF2A" className="animate-pulse" />
-                </svg>
+                
+                <div className="relative z-10 flex items-center justify-center text-[#B7FF2A]">
+                  <StageGraphic stage={user.currentStage} className="w-40 h-40" />
+                </div>
               </div>
 
               <div className="text-gray-400 text-xs text-center mt-auto">
@@ -232,39 +284,67 @@ export default function DashboardTab({
             <div className="w-full md:w-56 flex flex-col justify-between">
               <div>
                 <div className="flex justify-between items-center mb-4">
-                  <span className="text-gray-400 text-[10px] tracking-wider uppercase font-bold">Level 1 Progress</span>
+                  <span className="text-gray-400 text-[10px] tracking-wider uppercase font-bold">{targetLabel}</span>
                   <span className="text-[#B7FF2A] text-[9px] uppercase font-mono border border-[#B7FF2A]/50 px-2 py-0.5 rounded text-center bg-[#B7FF2A]/10">Active</span>
                 </div>
                 
                 <div className="text-center my-6">
-                  <div className="text-[40px] leading-none font-bold text-white mb-1">
-                    {user.totalReferrals} <span className="text-gray-500 text-2xl font-normal">/ 10</span>
-                  </div>
-                  <div className="text-gray-500 text-xs">Members</div>
+                  {isMet ? (
+                    <>
+                      <div className="text-[40px] leading-none font-bold text-[#B7FF2A] mb-1">
+                        {currentCount}
+                      </div>
+                      <div className="text-[#B7FF2A] text-xs font-bold uppercase tracking-widest mt-2 bg-[#B7FF2A]/10 py-1 px-2 rounded inline-block border border-[#B7FF2A]/20">Target Met</div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-[40px] leading-none font-bold text-white mb-1">
+                        {currentCount} <span className="text-gray-500 text-2xl font-normal">/ {targetCount}</span>
+                      </div>
+                      <div className="text-gray-500 text-xs">{progressLabel}</div>
+                    </>
+                  )}
                 </div>
                 
-                <div className="w-full bg-black/60 rounded-full h-1.5 mb-2 relative overflow-hidden">
-                  <div className="bg-[#B7FF2A] h-full rounded-full" style={{ width: `${progressPercent}%` }}></div>
+                <div 
+                  className="w-full bg-black/60 rounded-full h-1.5 mb-2 relative overflow-hidden"
+                  title={isMet ? "Target achieved!" : `${remainingReferrals} more ${progressLabel.toLowerCase()} required to reach ${targetLabel}`}
+                >
+                  <div className="bg-[#B7FF2A] h-full rounded-full transition-all duration-1000" style={{ width: `${progressPercent}%` }}></div>
                 </div>
                 <div className="text-right text-[#B7FF2A] text-[10px] font-mono font-bold">{progressPercent}%</div>
               </div>
 
               <div className="bg-[#1a1a1a] border border-white/5 rounded-xl p-3 flex items-center justify-between gap-3 mt-6">
                 <span className="text-[#B7FF2A] text-xl font-bold font-mono">{remainingReferrals}</span>
-                <span className="text-gray-400 text-xs font-medium">Members Remaining</span>
+                <span className="text-gray-400 text-xs font-medium">{progressLabel} Remaining</span>
               </div>
 
-              <div className="mt-4 flex flex-col justify-center p-3.5 bg-[#1a1a1a] border border-[#F59E0B]/30 rounded-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-3 opacity-20">
-                  <Lock className="w-12 h-12 text-[#F59E0B]" />
+              {isMet ? (
+                <div className="mt-4 flex flex-col justify-center p-3.5 bg-[#B7FF2A]/10 border border-[#B7FF2A]/30 rounded-xl relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-3 opacity-20">
+                    <Star className="w-12 h-12 text-[#B7FF2A]" />
+                  </div>
+                  <div className="flex items-center gap-2 mb-2 z-10">
+                    <Star className="w-3.5 h-3.5 text-[#B7FF2A]" />
+                    <div className="text-[#B7FF2A] text-[10px] tracking-wider uppercase font-bold">{rewardLabel} Achieved</div>
+                  </div>
+                  <div className="text-gray-400 text-[10px] mb-1 z-10">Reward Unlocked</div>
+                  <div className="text-[#B7FF2A] font-mono text-base font-bold z-10">₹ {rewardAmount}</div>
                 </div>
-                <div className="flex items-center gap-2 mb-2 z-10">
-                  <Lock className="w-3.5 h-3.5 text-[#F59E0B]" />
-                  <div className="text-[#F59E0B] text-[10px] tracking-wider uppercase font-bold">Level 1 Reward</div>
+              ) : (
+                <div className="mt-4 flex flex-col justify-center p-3.5 bg-[#1a1a1a] border border-[#F59E0B]/30 rounded-xl relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-3 opacity-20">
+                    <Lock className="w-12 h-12 text-[#F59E0B]" />
+                  </div>
+                  <div className="flex items-center gap-2 mb-2 z-10">
+                    <Lock className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    <div className="text-[#F59E0B] text-[10px] tracking-wider uppercase font-bold">{rewardLabel}</div>
+                  </div>
+                  <div className="text-gray-400 text-[10px] mb-1 z-10">{rewardDesc}</div>
+                  <div className="text-[#B7FF2A] font-mono text-base font-bold z-10">₹ {rewardAmount}</div>
                 </div>
-                <div className="text-gray-400 text-[10px] mb-1 z-10">Complete 10 Members</div>
-                <div className="text-[#B7FF2A] font-mono text-base font-bold z-10">₹ 1,000</div>
-              </div>
+              )}
             </div>
             
           </div>
@@ -290,9 +370,9 @@ export default function DashboardTab({
                     isActive ? 'bg-[#B7FF2A]/20 text-[#B7FF2A]' : 
                     'bg-white/5 text-gray-500'
                   }`}>
-                    {isCompleted ? <Star className="w-5 h-5 fill-current" /> : 
-                     isLocked ? <Lock className="w-4 h-4" /> :
-                     <Sprout className="w-5 h-5" />}
+                    {isLocked ? <Lock className="w-4 h-4" /> :
+                     <StageGraphic stage={stage.stage} className="w-8 h-8" />
+                    }
                   </div>
                   
                   <div className="flex-1 min-w-0">
@@ -336,8 +416,12 @@ export default function DashboardTab({
             progress = 100;
             left = 0;
           } else if (isActive) {
-            // Approximation for demo, in reality we'd use tree lineage count
-            const count = lvl.level === 1 ? user.totalReferrals : lineageCount;
+            let count = 0;
+            if (lvl.level === 1) count = user.totalReferrals;
+            else if (lvl.level === 2) count = Math.max(0, lineageCount - 10);
+            else if (lvl.level === 3) count = Math.max(0, lineageCount - 110);
+            else if (lvl.level === 4) count = Math.max(0, lineageCount - 1110);
+            
             progress = Math.min(100, (count / lvl.req) * 100);
             left = Math.max(0, lvl.req - count);
           }
@@ -351,7 +435,7 @@ export default function DashboardTab({
                   <div className={`w-10 h-10 flex items-center justify-center rounded-xl border font-bold ${
                     isActive || isCompleted ? 'border-[#B7FF2A] text-[#B7FF2A] bg-[#B7FF2A]/10' : 'border-white/10 text-gray-500 bg-white/5'
                   }`}>
-                    {isLocked ? <Lock className="w-4 h-4" /> : lvl.level}
+                    {isLocked ? <Lock className="w-4 h-4" /> : <StageGraphic stage={lvl.level} className="w-8 h-8" />}
                   </div>
                   <div>
                     <div className={`text-[10px] tracking-widest uppercase font-bold ${
@@ -369,12 +453,20 @@ export default function DashboardTab({
               
               <div className="flex justify-between items-end mb-2">
                 <div className="text-white font-bold text-sm">
-                  {isCompleted ? lvl.req.toLocaleString() : (isActive ? (lvl.level === 1 ? user.totalReferrals : lineageCount) : '0')} <span className="text-gray-500 font-normal">/ {lvl.req.toLocaleString()}</span>
+                  {isCompleted ? lvl.req.toLocaleString() : (isActive ? (
+                    lvl.level === 1 ? user.totalReferrals : 
+                    lvl.level === 2 ? Math.max(0, lineageCount - 10) :
+                    lvl.level === 3 ? Math.max(0, lineageCount - 110) :
+                    Math.max(0, lineageCount - 1110)
+                  ) : '0')} <span className="text-gray-500 font-normal">/ {lvl.req.toLocaleString()}</span>
                 </div>
                 <div className="text-[#B7FF2A] text-[10px] font-mono">{Math.floor(progress)}%</div>
               </div>
               
-              <div className="w-full bg-black/60 rounded-full h-1.5 mb-4 overflow-hidden">
+              <div 
+                className="w-full bg-black/60 rounded-full h-1.5 mb-4 overflow-hidden"
+                title={isCompleted ? `Level ${lvl.level} complete` : `${left.toLocaleString()} more referrals required to complete Level ${lvl.level}`}
+              >
                 <div className={`h-full rounded-full ${isCompleted || isActive ? 'bg-[#B7FF2A]' : 'bg-gray-700'}`} style={{width: `${progress}%`}}></div>
               </div>
               
@@ -417,13 +509,20 @@ export default function DashboardTab({
               })}
             </div>
 
-            <div className="w-full bg-black/60 rounded-full h-2 mb-2 relative overflow-hidden">
-              <div className="bg-[#B7FF2A] h-full rounded-full" style={{ width: `${progressPercent}%` }}></div>
+            <div 
+              className="w-full bg-black/60 rounded-full h-2 mb-2 relative overflow-hidden"
+              title={user.qualified ? "10/10 directs completed. Earnings unlocked." : `Need ${remainingDirects} more Direct Referrals to unlock your earnings.`}
+            >
+              <div className="bg-[#B7FF2A] h-full rounded-full" style={{ width: `${directsProgressPercent}%` }}></div>
             </div>
-            <div className="text-right text-[#B7FF2A] text-xs font-mono font-bold mb-6">{progressPercent}%</div>
+            <div className="text-right text-[#B7FF2A] text-xs font-mono font-bold mb-6">{directsProgressPercent}%</div>
 
             <p className="text-gray-400 text-sm border-t border-white/10 pt-6">
-              Need {remainingReferrals} more Direct Referrals to unlock your earnings.
+              {user.qualified ? (
+                <span className="text-[#B7FF2A]">You are fully qualified! Earnings unlocked.</span>
+              ) : (
+                `Need ${remainingDirects} more Direct Referrals to unlock your earnings.`
+              )}
             </p>
           </div>
         </div>
@@ -431,36 +530,75 @@ export default function DashboardTab({
         {/* Right side stack: Earnings Locked + Upcoming / Summary */}
         <div className="flex flex-col gap-6">
           
-          {/* Earnings Locked card (red theme) */}
-          <div className="bg-[#1a0a0a] border border-red-500/20 rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between">
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 opacity-10">
-              <Lock className="w-48 h-48 text-red-500" />
-            </div>
-            
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-2 text-red-500">
-                <Lock className="w-4 h-4" />
-                <h3 className="text-xs font-bold tracking-widest uppercase">Earnings Locked</h3>
+          {/* Earnings Locked / Wallet card */}
+          {!user.qualified ? (
+            <div className="bg-[#1a0a0a] border border-red-500/20 rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between">
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 opacity-10">
+                <Lock className="w-48 h-48 text-red-500" />
               </div>
-              <div className="text-3xl font-bold text-white font-mono tracking-tight">₹ 36,000</div>
-              <div className="text-gray-400 text-xs mt-1 mb-4">Locked Earnings</div>
               
-              <p className="text-gray-300 text-sm mb-4 max-w-[280px]">
-                You have completed level requirements but only {user.totalReferrals}/10 Direct Referrals.
-              </p>
-              
-              <div className="text-red-400 text-sm font-semibold mb-6">
-                Need {remainingReferrals} More Direct Referrals
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-2 text-red-500">
+                  <Lock className="w-4 h-4" />
+                  <h3 className="text-xs font-bold tracking-widest uppercase">
+                    {user.lockedEarnings > 0 ? 'Earnings Locked' : 'Next Level Reward'}
+                  </h3>
+                </div>
+                <div className="text-3xl font-bold text-white font-mono tracking-tight">₹ {user.lockedEarnings > 0 ? user.lockedEarnings.toLocaleString() : rewardAmount.toLocaleString()}</div>
+                <div className="text-gray-400 text-xs mt-1 mb-4">
+                  {user.lockedEarnings > 0 ? 'Locked Earnings' : 'Potential Earnings'}
+                </div>
+                
+                <p className="text-gray-300 text-sm mb-4 max-w-[280px]">
+                  {user.lockedEarnings > 0 
+                    ? `You have unlocked level rewards via spillover, but they are locked until you complete 10 Direct Referrals. Currently at ${user.totalReferrals}/10.`
+                    : `Complete Level 1 (The Seed) with 10 Direct Referrals to unlock your first reward. Currently at ${user.totalReferrals}/10.`
+                  }
+                </p>
+                
+                <div className="text-red-400 text-sm font-semibold mb-6">
+                  Need {remainingDirects} More Direct Referrals
+                </div>
               </div>
+              
+              <button 
+                onClick={onInviteClick}
+                className="relative z-10 w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition"
+              >
+                <Share2 className="w-5 h-5" /> Share Referral Link
+              </button>
             </div>
-            
-            <button 
-              onClick={onInviteClick}
-              className="relative z-10 w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition"
-            >
-              <UserIcon className="w-5 h-5" /> Invite Friends
-            </button>
-          </div>
+          ) : (
+            <div className="bg-[#111] border border-[#B7FF2A]/20 rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between">
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 opacity-10">
+                <Wallet className="w-48 h-48 text-[#B7FF2A]" />
+              </div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-2 text-[#B7FF2A]">
+                  <Wallet className="w-4 h-4" />
+                  <h3 className="text-xs font-bold tracking-widest uppercase">Wallet Balance</h3>
+                </div>
+                <div className="text-3xl font-bold text-white font-mono tracking-tight">₹ {user.walletBalance.toLocaleString()}</div>
+                <div className="text-gray-400 text-xs mt-1 mb-4">Available to Withdraw</div>
+                
+                <p className="text-gray-300 text-sm mb-4 max-w-[280px]">
+                  You are fully qualified! Keep growing your network to unlock the next level rewards.
+                </p>
+                
+                <div className="text-[#B7FF2A] text-sm font-semibold mb-6">
+                  Qualification Active
+                </div>
+              </div>
+              
+              <button 
+                onClick={onWithdrawClick}
+                className="relative z-10 w-full bg-[#B7FF2A] hover:bg-[#a3e600] text-black font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition"
+              >
+                <Wallet className="w-5 h-5" /> Withdraw Funds
+              </button>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 flex-1">
             {/* Upcoming Reward */}
@@ -473,17 +611,20 @@ export default function DashboardTab({
                   <Gift className="w-4 h-4 text-[#B7FF2A]" />
                   <h3 className="text-[10px] font-bold tracking-widest uppercase">Upcoming Reward</h3>
                 </div>
-                <div className="text-xs text-gray-400 mb-2">Complete Level 1 to unlock</div>
-                <div className="text-2xl font-bold text-[#B7FF2A] font-mono tracking-tight">₹ 1,000</div>
-                <div className="text-white text-xs mt-1">Instant Reward</div>
+                <div className="text-xs text-gray-400 mb-2">Complete Level to unlock</div>
+                <div className="text-2xl font-bold text-[#B7FF2A] font-mono tracking-tight">₹ {rewardAmount}</div>
+                <div className="text-white text-xs mt-1">Milestone Reward</div>
               </div>
               
               <div className="mt-6">
-                <div className="w-full bg-black/60 rounded-full h-1.5 mb-2 overflow-hidden">
+                <div 
+                  className="w-full bg-black/60 rounded-full h-1.5 mb-2 overflow-hidden"
+                  title={`${targetCount - currentCount > 0 ? targetCount - currentCount : 0} more members required to unlock ₹${rewardAmount} reward`}
+                >
                   <div className="bg-[#B7FF2A] h-full rounded-full" style={{ width: `${progressPercent}%` }}></div>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-white font-bold">{user.totalReferrals} <span className="text-gray-500 font-normal">/ 10 Members</span></span>
+                  <span className="text-white font-bold">{currentCount} <span className="text-gray-500 font-normal">/ {targetCount} Members</span></span>
                   <span className="text-[#B7FF2A] font-mono">{progressPercent}%</span>
                 </div>
               </div>
@@ -511,8 +652,12 @@ export default function DashboardTab({
                     <span className="text-sm font-bold text-white font-mono">₹ {user.totalEarnings.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-400 flex items-center gap-2"><Gift className="w-3.5 h-3.5"/> Rewards Received</span>
-                    <span className="text-sm font-bold text-white font-mono">₹ 18,750</span> {/* Mock value as per design */}
+                    <span className="text-xs text-gray-400 flex items-center gap-2"><Gift className="w-3.5 h-3.5"/> Milestone Rewards</span>
+                    <span className="text-sm font-bold text-white font-mono">₹ {rewardsReceived.toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-gray-400 flex items-center gap-2"><Users className="w-3.5 h-3.5"/> Referral Commissions</span>
+                    <span className="text-sm font-bold text-white font-mono">₹ {commissionsEarned.toLocaleString()}</span>
                   </div>
                 </div>
               </div>
@@ -543,14 +688,14 @@ export default function DashboardTab({
           </div>
           <div>
             <h3 className="text-xl font-bold text-white tracking-tight mb-1">Keep Growing. Keep Earning.</h3>
-            <p className="text-sm text-gray-400">The more you grow your tree, the more you earn.</p>
+            <p className="text-sm text-gray-400">The more you grow your network, the more you earn.</p>
           </div>
         </div>
         <button 
           onClick={onInviteClick}
           className="z-10 w-full sm:w-auto bg-[#B7FF2A] hover:bg-[#a3e600] text-black font-bold px-8 py-3.5 rounded-xl transition flex items-center justify-center gap-2"
         >
-          <Share2 className="w-5 h-5" /> Share Now
+          <Share2 className="w-5 h-5" /> Share Referral Link
         </button>
       </div>
 
