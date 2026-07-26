@@ -525,14 +525,17 @@ function updateStageTiers(db: DbSchema, userId: string) {
   }
 
   // Set Stage based on direct referrals & vertical members:
-  // Level 1: 10 directs (Qualified) -> The Pioneer
-  // Level 2: 100 members -> The Builder
-  // Level 3: 1,000 members -> The Leader
-  // Level 4: 10,000 members -> The Canopy Master
+  // Level 1: 10 directs (Qualified)
+  // Level 2: 100 members
+  // Level 3: 1,000 members
+  // Level 4: 10,000 members
+  // Level 5: 100,000 members
   let stage = 0;
   let rewardPayout = 0;
 
-  if (lineageCount >= 11110) {
+  if (lineageCount >= 111110) {
+    stage = 5;
+  } else if (lineageCount >= 11110) {
     stage = 4;
   } else if (lineageCount >= 1110) {
     stage = 3;
@@ -546,8 +549,8 @@ function updateStageTiers(db: DbSchema, userId: string) {
 
   // If stage increased, add reward to transaction & wallet/locked
   if (stage > user.currentStage) {
-    const stageNames = ["The Seed", "Level 1", "Level 2", "Level 3", "Level 4"];
-    const rewards = [0, 1000, 5000, 30000, 200000];
+    const stageNames = ["The Seed", "Level 1", "Level 2", "Level 3", "Level 4", "Level 5"];
+    const rewards = [0, 1000, 5000, 30000, 200000, 1000000];
 
     for (let s = user.currentStage + 1; s <= stage; s++) {
       const rewardPayout = rewards[s];
@@ -735,7 +738,7 @@ app.post("/api/auth/membership/pay", (req, res) => {
   while (currentPlacementId && level <= 4) {
     const parent = db.users.find(u => u.id === currentPlacementId);
     
-    if (parent && parent.status === "active" && parent.currentStage < 4) {
+    if (parent && parent.status === "active" && parent.currentStage < 5) {
       updateStageTiers(db, parent.id);
     }
     
@@ -849,7 +852,7 @@ app.post("/api/sim/referrals", (req, res) => {
 
     while (currentPlacementId && level <= 4) {
       const parent = db.users.find(u => u.id === currentPlacementId);
-      if (parent && parent.status === "active" && parent.currentStage < 4) {
+      if (parent && parent.status === "active" && parent.currentStage < 5) {
         updateStageTiers(db, parent.id);
       }
       currentPlacementId = parent ? parent.placementId : null;
@@ -1019,7 +1022,7 @@ app.post("/api/community/messages", async (req, res) => {
         contents: `You are the Canopy AI Coach, an expert in network marketing, user psychology, professional networking, leadership, and personal growth for the platform "The Growth Canopy".
 The user asking is ${me.name}, who is currently in Stage ${me.currentStage} of their growth tree.
 Their total refers are ${me.totalReferrals}. Their status is ${me.status} and they are ${me.qualified ? "qualified" : "unqualified (still working towards 10 direct referrals)"}.
-Provide a brief, highly motivating, professional, and psychologically encouraging answer (max 3 sentences) in the style of a legendary team captain. Make reference to "The Growth Canopy" and stages of growth (The Seed -> The Pioneer -> The Builder -> The Leader -> The Canopy Master). Do not use markdown headers, lists, or long blocks of text.`,
+Provide a brief, highly motivating, professional, and psychologically encouraging answer (max 3 sentences) in the style of a legendary team captain. Make reference to "The Growth Canopy" and stages of growth (The Seed -> The Pioneer -> The Builder -> The Leader -> The Canopy Master -> The Forest Legend). Do not use markdown headers, lists, or long blocks of text.`,
       });
 
       const aiMessage: ChatMessage = {
@@ -1143,6 +1146,10 @@ app.post("/api/rewards/withdraw", (req, res) => {
 
   if (user.kycStatus !== "verified") {
     return res.status(400).json({ error: "KYC must be verified in Settings before withdrawing funds." });
+  }
+
+  if (!user.qualified) {
+    return res.status(400).json({ error: "You must complete your 10 Direct Referrals (Qualification) before withdrawing funds." });
   }
 
   const withdrawAmount = Number(amount);

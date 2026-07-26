@@ -16,7 +16,6 @@ body {
                     radial-gradient(circle at bottom left, rgba(255, 255, 255, 0.02) 0%, transparent 40%);
   color: #ffffff;
   font-family: var(--font-sans);
-  background-attachment: fixed;
 }
 
 /* Scrollbar styles */

@@ -95,7 +95,6 @@ export default function LandingPage({ onStartJoin, onStartLogin }: LandingPagePr
           </div>
           
           <div className="flex-1 relative w-full max-w-lg lg:max-w-none mx-auto">
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#B7FF2A]/20 to-transparent blur-[100px] rounded-full"></div>
             <div className="relative rounded-[2.5rem] overflow-hidden border border-white/10 shadow-2xl aspect-[4/5] lg:aspect-[4/5] bg-[#111]">
               <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&q=80" alt="Team collaborating" className="w-full h-full object-cover opacity-90 mix-blend-luminosity hover:mix-blend-normal hover:opacity-100 transition duration-700" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/40 to-transparent"></div>
@@ -256,7 +255,6 @@ export default function LandingPage({ onStartJoin, onStartLogin }: LandingPagePr
         {/* TESTIMONIAL / TRUST */}
         <section className="py-32 px-6 max-w-7xl mx-auto">
           <div className="bg-gradient-to-br from-[#0a0a0a] to-[#050505] border border-[#1a1a1a] rounded-[3rem] p-8 md:p-16 flex flex-col lg:flex-row items-center gap-12 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#B7FF2A]/5 blur-[120px] rounded-full pointer-events-none"></div>
             
             <div className="flex-1 relative z-10">
               <div className="mb-8 text-[#B7FF2A]">

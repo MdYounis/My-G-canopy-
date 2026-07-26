@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { User, Transaction } from '../types';
 import { StageGraphic } from './StageGraphic';
 import { 
@@ -179,6 +180,12 @@ export default function DashboardTab({
     { level: 4, req: 10000, reward: 200000 },
   ];
 
+  const currentReferrals = user.totalReferrals;
+  const targetMilestone = Math.ceil((currentReferrals === 0 ? 1 : currentReferrals) / 5) * 5; 
+  const prevMilestone = targetMilestone - 5;
+  const milestoneProgress = ((currentReferrals - prevMilestone) / 5) * 100;
+  const isMilestoneHit = currentReferrals > 0 && currentReferrals === targetMilestone;
+
   return (
     <div className="space-y-6">
       
@@ -268,8 +275,6 @@ export default function DashboardTab({
               
               {/* Central Glowing Image / SVG */}
               <div className="relative flex-1 flex items-center justify-center w-full my-4 min-h-[160px]">
-                <div className="absolute inset-0 bg-[#B7FF2A]/10 blur-3xl rounded-full scale-75 animate-pulse"></div>
-                
                 <div className="relative z-10 flex items-center justify-center text-[#B7FF2A]">
                   <StageGraphic stage={user.currentStage} className="w-40 h-40" />
                 </div>
@@ -400,6 +405,54 @@ export default function DashboardTab({
               );
             })}
           </div>
+        </div>
+      </div>
+
+      {/* Milestone Progress Section */}
+      <div className="bg-[#111] border border-[#B7FF2A]/20 p-6 rounded-3xl relative overflow-hidden shadow-[0_0_30px_rgba(183,255,42,0.03)]">
+        {isMilestoneHit && (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="absolute top-0 right-0 translate-x-1/4 -translate-y-1/4 opacity-20 pointer-events-none"
+          >
+            <Sparkles className="w-48 h-48 text-[#B7FF2A]" />
+          </motion.div>
+        )}
+        
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 relative z-10">
+          <div>
+            <h2 className="text-[#B7FF2A] text-xs tracking-widest font-bold uppercase mb-1">Referral Milestone</h2>
+            <p className="text-gray-400 text-sm">
+              {isMilestoneHit 
+                ? "Milestone reached! Incredible momentum." 
+                : "Every 5 direct referrals triggers a milestone boost."}
+            </p>
+          </div>
+          <div className={`border px-4 py-2 rounded-xl font-mono text-sm font-bold flex items-center gap-2 transition-colors ${
+            isMilestoneHit ? 'bg-[#B7FF2A] text-black border-[#B7FF2A]' : 'bg-[#B7FF2A]/10 text-[#B7FF2A] border-[#B7FF2A]/30'
+          }`}>
+            <Sparkles className="w-4 h-4" />
+            {currentReferrals} / {targetMilestone} Directs
+          </div>
+        </div>
+        
+        {/* Progress Bar Container */}
+        <div className="relative h-4 bg-black rounded-full overflow-hidden border border-white/5 z-10">
+          <motion.div 
+            initial={{ width: 0 }}
+            animate={{ width: `${milestoneProgress}%` }}
+            transition={{ duration: 1, ease: "easeOut" }}
+            className={`absolute top-0 left-0 h-full transition-colors duration-500 ${
+              isMilestoneHit ? 'bg-[#B7FF2A]' : 'bg-gradient-to-r from-emerald-500 to-[#B7FF2A]'
+            }`}
+          />
+        </div>
+        
+        {/* Milestones Markers */}
+        <div className="flex justify-between mt-3 text-[10px] font-mono text-gray-500 z-10 relative">
+          <span>{prevMilestone} Referrals</span>
+          <span className={isMilestoneHit ? 'text-[#B7FF2A] font-bold' : ''}>{targetMilestone} Referrals</span>
         </div>
       </div>
 

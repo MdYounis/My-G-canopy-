@@ -50,7 +50,6 @@ export default function ProfileTab({ user, onUpdateProfile, onInviteClick }: Pro
       
       {/* Primary detail card Column */}
       <div className="bg-[#0d0d0d] border border-[#1a1a1a] p-6 rounded-3xl flex flex-col items-center text-center relative overflow-hidden">
-        <div className="absolute -top-12 -left-12 w-24 h-24 bg-[#B7FF2A]/5 rounded-full blur-2xl"></div>
         
         <img 
           src={user.avatar} 

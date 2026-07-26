@@ -54,6 +54,9 @@ export default function RewardsTab({ user, transactions, onWithdrawSubmit, onVer
       if (user.kycStatus !== 'verified') {
         throw new Error("Please submit and verify your KYC credentials before requesting a withdrawal.");
       }
+      if (!user.qualified) {
+        throw new Error("You must complete your 10 Direct Referrals (Qualification) before withdrawing funds.");
+      }
       const amt = Number(withdrawAmount);
       if (isNaN(amt) || amt <= 0) {
         throw new Error("Please enter a valid amount.");
@@ -77,7 +80,6 @@ export default function RewardsTab({ user, transactions, onWithdrawSubmit, onVer
       {/* Wallet Balance Column */}
       <div className="space-y-6">
         <div className="bg-[#0d0d0d] border border-[#1a1a1a] p-6 rounded-3xl relative overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-24 h-24 bg-[#B7FF2A]/5 rounded-full blur-2xl"></div>
           <Wallet className="text-[#B7FF2A] w-10 h-10 mb-4 stroke-[1.5]" />
           <span className="text-xs text-gray-400 block font-mono">AVAILABLE FOR WITHDRAWAL</span>
           <h3 className="text-3xl font-bold text-white tracking-tight mt-1">₹{user.walletBalance.toLocaleString()}</h3>
@@ -98,6 +100,11 @@ export default function RewardsTab({ user, transactions, onWithdrawSubmit, onVer
             <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-2xl space-y-2 text-center text-xs">
               <p className="text-amber-400 font-bold uppercase tracking-wider font-mono">KYC UNVERIFIED</p>
               <p className="text-gray-400">You must submit bank and tax details in the adjacent panel to enable withdrawals.</p>
+            </div>
+          ) : !user.qualified ? (
+            <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-2xl space-y-2 text-center text-xs">
+              <p className="text-amber-400 font-bold uppercase tracking-wider font-mono">NOT QUALIFIED</p>
+              <p className="text-gray-400">You must complete your 10 Direct Referrals (Qualification) to enable withdrawals.</p>
             </div>
           ) : (
             <form onSubmit={handleWithdrawSubmit} className="space-y-3">

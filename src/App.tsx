@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { User, Transaction } from './types';
 import LandingPage from './components/LandingPage';
 import LoginPage from './components/LoginPage';
@@ -80,6 +81,7 @@ export default function App() {
                 { level: 2, reward: 5000 },
                 { level: 3, reward: 30000 },
                 { level: 4, reward: 200000 },
+                { level: 5, reward: 1000000 },
               ];
               const achievedLvlInfo = levels.find(l => l.level === data.user.currentStage);
               if (achievedLvlInfo) {
@@ -329,7 +331,6 @@ export default function App() {
         
         {/* Unpaid Block Screen Card */}
         <div className="max-w-md w-full bg-[#0d0d0d] border border-[#1a1a1a] rounded-3xl p-8 space-y-6 shadow-2xl relative overflow-hidden">
-          <div className="absolute -top-16 -right-16 w-32 h-32 bg-[#B7FF2A]/5 rounded-full blur-3xl"></div>
           
           <div className="w-16 h-16 rounded-2xl bg-[#B7FF2A]/10 border border-[#B7FF2A]/20 flex items-center justify-center mx-auto mb-4">
             <CreditCard className="text-[#B7FF2A] w-8 h-8 stroke-[1.5]" />
@@ -570,38 +571,68 @@ export default function App() {
 
       {/* Level Up Modal */}
       {showLevelUpModal && levelUpData && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
-          <div className="bg-[#111] border border-[#B7FF2A]/30 rounded-3xl p-8 max-w-md w-full text-center relative overflow-hidden shadow-[0_0_50px_rgba(183,255,42,0.15)]">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#B7FF2A]/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#B7FF2A]/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <motion.div 
+            initial={{ scale: 0.8, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ type: "spring", bounce: 0.5, duration: 0.8 }}
+            className="bg-[#111] border border-[#B7FF2A]/30 rounded-3xl p-8 max-w-md w-full text-center relative overflow-hidden shadow-[0_0_80px_rgba(183,255,42,0.2)]"
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-[#B7FF2A]/5 to-transparent pointer-events-none" />
             
             <div className="relative z-10">
-              <div className="flex items-center justify-center mx-auto mb-6">
+              <motion.div 
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", delay: 0.2, bounce: 0.6, duration: 0.8 }}
+                className="flex items-center justify-center mx-auto mb-6"
+              >
                 <StageGraphic stage={levelUpData.stage} className="w-48 h-48" />
-              </div>
+              </motion.div>
               
-              <h2 className="text-3xl font-extrabold text-white tracking-tight mb-2 uppercase">
+              <motion.h2 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="text-3xl font-extrabold text-white tracking-tight mb-2 uppercase"
+              >
                 Level {levelUpData.stage} Achieved!
-              </h2>
+              </motion.h2>
               
-              <div className="text-[#B7FF2A] font-mono text-[10px] tracking-[0.2em] uppercase font-bold mb-6">
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="text-[#B7FF2A] font-mono text-[10px] tracking-[0.2em] uppercase font-bold mb-6"
+              >
                 Your Canopy is Growing
-              </div>
+              </motion.div>
               
-              <div className="bg-black/50 border border-white/5 rounded-2xl p-6 mb-8">
-                <div className="text-sm text-gray-400 mb-1">Instant Level Reward</div>
-                <div className="text-4xl font-bold text-white font-mono">₹{levelUpData.reward.toLocaleString()}</div>
-                <div className="text-xs text-gray-500 mt-2">Added to your pending payouts</div>
-              </div>
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.6, type: "spring" }}
+                className="bg-black/50 border border-[#B7FF2A]/20 rounded-2xl p-6 mb-8 relative overflow-hidden"
+              >
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#B7FF2A]/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+                <div className="text-sm text-gray-400 mb-1 relative z-10">Instant Level Reward</div>
+                <div className="text-4xl font-bold text-white font-mono relative z-10">₹{levelUpData.reward.toLocaleString()}</div>
+                <div className="text-xs text-gray-500 mt-2 relative z-10">Added to your pending payouts</div>
+              </motion.div>
               
-              <button 
+              <motion.button 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => setShowLevelUpModal(false)}
-                className="w-full bg-[#B7FF2A] hover:bg-[#a3e600] text-black font-bold py-4 rounded-xl transition uppercase tracking-wider text-sm shadow-lg shadow-[#B7FF2A]/20"
+                className="w-full bg-[#B7FF2A] hover:bg-[#a3e600] text-black font-bold py-4 rounded-xl transition uppercase tracking-wider text-sm shadow-[0_0_20px_rgba(183,255,42,0.3)]"
               >
                 Claim Reward & Continue
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
 
